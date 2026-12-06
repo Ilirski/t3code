@@ -13,7 +13,7 @@ import {
   Undo2Icon,
   XIcon,
 } from "lucide-react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, type Msg, T, useGT, useMessages } from "gt-react";
 import {
   useEffect,
   useLayoutEffect,
@@ -56,7 +56,7 @@ import { annotatedFileName, type AnnotationImage } from "./annotationSources";
 
 const TOOLS: ReadonlyArray<{
   readonly tool: AnnotationTool;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly key: string;
   readonly Icon: typeof PencilIcon;
 }> = [
