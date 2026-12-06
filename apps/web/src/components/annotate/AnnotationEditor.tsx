@@ -13,7 +13,7 @@ import {
   Undo2Icon,
   XIcon,
 } from "lucide-react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, type Msg, T, useGT, useMessages } from "gt-react";
 import {
   useEffect,
   useLayoutEffect,
@@ -56,7 +56,7 @@ import { annotatedFileName, type AnnotationImage } from "./annotationSources";
 
 const TOOLS: ReadonlyArray<{
   readonly tool: AnnotationTool;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly key: string;
   readonly Icon: typeof PencilIcon;
 }> = [
@@ -64,19 +64,19 @@ const TOOLS: ReadonlyArray<{
   { tool: "highlighter", label: msg("Highlighter"), key: "h", Icon: HighlighterIcon },
   {
     tool: "arrow",
-    label: msg("Arrow", { $context: "drawing tool" }),
+    label: msg({ context: "drawing tool" })`Arrow`,
     key: "a",
     Icon: MoveUpRightIcon,
   },
   {
     tool: "rect",
-    label: msg("Box", { $context: "drawing tool that draws a rectangle" }),
+    label: msg({ context: "drawing tool that draws a rectangle" })`Box`,
     key: "b",
     Icon: SquareIcon,
   },
   {
     tool: "text",
-    label: msg("Text", { $context: "drawing tool that adds a text label" }),
+    label: msg({ context: "drawing tool that adds a text label" })`Text`,
     key: "t",
     Icon: TypeIcon,
   },
@@ -313,7 +313,7 @@ export default function AnnotationEditor(props: {
 
   const exportFile = async () => {
     const canvas = canvasRef.current;
-    if (!canvas) throw new Error(gt("The image is not ready yet."));
+    if (!canvas) throw new Error(gt`The image is not ready yet.`);
     return new File([await canvasToPng(canvas)], annotatedFileName(props.name), {
       type: "image/png",
     });
@@ -335,13 +335,13 @@ export default function AnnotationEditor(props: {
         target.addDroppedFiles([file]);
         props.onClose();
       },
-      (cause: unknown) => reportFailure(gt("Could not add the annotated image"), cause),
+      (cause: unknown) => reportFailure(gt`Could not add the annotated image`, cause),
     );
   };
 
   const copy = () => {
     if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
-      reportFailure(gt("Image copying is unavailable"), undefined);
+      reportFailure(gt`Image copying is unavailable`, undefined);
       return;
     }
     const canvas = canvasRef.current;
@@ -353,7 +353,7 @@ export default function AnnotationEditor(props: {
         setCopied(true);
         copiedTimerRef.current = setTimeout(() => setCopied(false), 2000);
       },
-      (cause: unknown) => reportFailure(gt("Could not copy the image"), cause),
+      (cause: unknown) => reportFailure(gt`Could not copy the image`, cause),
     );
   };
 
@@ -367,7 +367,7 @@ export default function AnnotationEditor(props: {
         anchor.click();
         setTimeout(() => URL.revokeObjectURL(url), 30_000);
       },
-      (cause: unknown) => reportFailure(gt("Could not save the image"), cause),
+      (cause: unknown) => reportFailure(gt`Could not save the image`, cause),
     );
   };
 
@@ -376,7 +376,7 @@ export default function AnnotationEditor(props: {
       props.onClose();
       return;
     }
-    const confirmation = requestConfirmDialog(gt("Discard your annotations?"), {
+    const confirmation = requestConfirmDialog(gt`Discard your annotations?`, {
       variant: "destructive",
     });
     if (!confirmation) {
@@ -427,7 +427,7 @@ export default function AnnotationEditor(props: {
               </DialogTitle>
             </div>
             <ToggleGroup
-              aria-label={gt("Annotation tool")}
+              aria-label={gt`Annotation tool`}
               value={[tool]}
               onValueChange={(next) => {
                 const value = TOOLS.find((entry) => entry.tool === next[0]);
@@ -447,7 +447,7 @@ export default function AnnotationEditor(props: {
                 </Tooltip>
               ))}
             </ToggleGroup>
-            <div role="radiogroup" aria-label={gt("Colour")} className="flex items-center gap-1">
+            <div role="radiogroup" aria-label={gt`Colour`} className="flex items-center gap-1">
               {ANNOTATION_COLORS.map((entry) => (
                 <button
                   key={entry.value}
@@ -467,21 +467,21 @@ export default function AnnotationEditor(props: {
             </div>
             <div className="flex items-center">
               <IconAction
-                label={gt("Undo")}
+                label={gt`Undo`}
                 disabled={!canUndoAnnotation(history)}
                 onPress={() => setHistory(undoAnnotation)}
               >
                 <Undo2Icon className="size-4" />
               </IconAction>
               <IconAction
-                label={gt("Redo")}
+                label={gt`Redo`}
                 disabled={!canRedoAnnotation(history)}
                 onPress={() => setHistory(redoAnnotation)}
               >
                 <Redo2Icon className="size-4" />
               </IconAction>
               <IconAction
-                label={gt("Clear all")}
+                label={gt`Clear all`}
                 disabled={annotations.length === 0}
                 onPress={() => setHistory((current) => commitAnnotations(current, []))}
               >
@@ -490,7 +490,7 @@ export default function AnnotationEditor(props: {
             </div>
             <div className="ml-auto flex items-center gap-1">
               <IconAction
-                label={copied ? gt("Copied") : gt("Copy image")}
+                label={copied ? gt`Copied` : gt`Copy image`}
                 disabled={!ready}
                 onPress={copy}
               >
@@ -500,7 +500,7 @@ export default function AnnotationEditor(props: {
                   <CopyIcon className="size-4" />
                 )}
               </IconAction>
-              <IconAction label={gt("Save image")} disabled={!ready} onPress={save}>
+              <IconAction label={gt`Save image`} disabled={!ready} onPress={save}>
                 <DownloadIcon className="size-4" />
               </IconAction>
               {composer ? (
@@ -510,7 +510,7 @@ export default function AnnotationEditor(props: {
                 </Button>
               ) : null}
               <IconAction
-                label={gt("Close", { $context: "verb, closes the annotator" })}
+                label={gt({ context: "verb, closes the annotator" })`Close`}
                 onPress={requestClose}
               >
                 <XIcon className="size-4" />
@@ -535,7 +535,7 @@ export default function AnnotationEditor(props: {
                 <canvas
                   ref={canvasRef}
                   role="img"
-                  aria-label={gt("Annotation canvas for {name}", { name: props.name })}
+                  aria-label={gt`Annotation canvas for ${{ name: props.name }}`}
                   className={cn(
                     "block size-full touch-none",
                     tool === "text" ? "cursor-text" : "cursor-crosshair",
@@ -549,7 +549,7 @@ export default function AnnotationEditor(props: {
                 {textDraft && sizes ? (
                   <input
                     autoFocus
-                    aria-label={gt("Annotation text")}
+                    aria-label={gt`Annotation text`}
                     value={textDraft.value}
                     onChange={(event) => editText({ ...textDraft, value: event.target.value })}
                     onBlur={commitText}

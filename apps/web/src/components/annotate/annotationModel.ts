@@ -31,13 +31,13 @@ export type Annotation =
     };
 
 export const ANNOTATION_COLORS = [
-  { name: msg("Red", { $context: "colour" }), value: "#ef4444" },
-  { name: msg("Orange", { $context: "colour" }), value: "#f97316" },
-  { name: msg("Yellow", { $context: "colour" }), value: "#facc15" },
-  { name: msg("Green", { $context: "colour" }), value: "#22c55e" },
-  { name: msg("Blue", { $context: "colour" }), value: "#3b82f6" },
-  { name: msg("Black", { $context: "colour" }), value: "#111111" },
-  { name: msg("White", { $context: "colour" }), value: "#ffffff" },
+  { name: msg({ context: "colour" })`Red`, value: "#ef4444" },
+  { name: msg({ context: "colour" })`Orange`, value: "#f97316" },
+  { name: msg({ context: "colour" })`Yellow`, value: "#facc15" },
+  { name: msg({ context: "colour" })`Green`, value: "#22c55e" },
+  { name: msg({ context: "colour" })`Blue`, value: "#3b82f6" },
+  { name: msg({ context: "colour" })`Black`, value: "#111111" },
+  { name: msg({ context: "colour" })`White`, value: "#ffffff" },
 ] as const;
 
 /** Longest side of the working canvas; larger images are downscaled before editing. */
